@@ -878,7 +878,26 @@ static void scrsize(void)
 #endif
 #endif
 #ifdef __KLIBC__
+	/*
+	 * On the OS/2 console getch() delivers special keys as 0xE0 + scan
+	 * code. On a pseudo-terminal (a terminal emulator such as pmterminal,
+	 * or an ssh session) the same keys arrive as the terminal's escape
+	 * sequences, so use the terminfo key strings there, as for the
+	 * XFree86 terminals. kLIBC names a pty "/dev/pty/...".
+	 */
 	windowid = NULL;
+	{
+		int fd;
+		for (fd = 0; fd <= 2; fd++)
+		{
+			char *name = isatty(fd) ? ttyname(fd) : NULL;
+			if (name != NULL && strncmp(name, "/dev/pty/", 9) == 0)
+			{
+				windowid = "pty";
+				break;
+			}
+		}
+	}
 #endif
 	}
 
